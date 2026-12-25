@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper đã đọc</title>
+<meta name="description" content="Ghi chú các research paper về anten đã đọc và nội dung chính của từng bài.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='none' stroke='%23b4532a' stroke-width='4'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Paper đã đọc</h1>
+    <p class="lead" id="count"></p>
+    <p class="note" id="array-note"></p>
+  </div>
+  <svg id="pattern" viewBox="-110 -110 220 126" role="img"></svg>
+</header>
+<main>
+  <div class="tools">
+    <label class="search"><span class="sr">Tìm paper hoặc thuật ngữ</span>
+      <input id="q" type="search" placeholder="Tìm paper hoặc thuật ngữ" autocomplete="off"></label>
+    <div class="filters" role="group" aria-label="Lọc theo trạng thái">
+      <button type="button" data-status="all" aria-pressed="true">Tất cả</button>
+      <button type="button" data-status="read" aria-pressed="false">Đã đọc</button>
+      <button type="button" data-status="reading" aria-pressed="false">Đang đọc</button>
+    </div>
+  </div>
+  <div id="list" aria-live="polite"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "pichot-2025-new-directions",
+    "title": "New and Emerging Directions in the Fields of Antennas and Propagation",
+    "authors": "C. Pichot et al.",
+    "venue": "IEEE Transactions on Antennas and Propagation, vol. 73, no. 1",
+    "year": 2025,
+    "doi": "10.1109/TAP.2024.3514092",
+    "status": "reading",
+    "started": "2026-12-22",
+    "finished": null,
+    "tags": ["Roadmap", "Additive manufacturing", "RIS", "6G / NTN"],
+    "summary": "Invited paper dạng roadmap, kỷ niệm 70 năm TAP. Bài điểm qua các hướng mới về vật liệu và chế tạo, truyền thông và sensing, và tác động xã hội của kết nối không dây.",
+    "keyIdeas": [],
+    "satellite": [],
+    "terms": [
+      { "term": "Additive manufacturing (AM)", "note": "Chế tạo bằng cách đắp từng lớp (in 3D). Paper chia anten AM thành ba nhóm: metal-only, dielectric-only và multimaterial." },
+      { "term": "FDM", "note": "In 3D đùn sợi nhựa nóng chảy, cùng nguyên lý với máy Bambu Lab. Rẻ, hợp làm prototype reflectarray, transmitarray, lens." },
+      { "term": "CLIP", "note": "In 3D quang hóa liên tục từ nhựa lỏng. Nhanh và bề mặt mịn." },
+      { "term": "Aerosol jet printing", "note": "In phun sương. Nét rất mảnh, in được trên mặt cong." },
+      { "term": "Piezoelectric inkjet", "note": "In phun áp điện: tinh thể piezo đẩy ra từng giọt mực." },
+      { "term": "Post-metalizing", "note": "Mạ kim loại lên khung nhựa sau khi in để làm waveguide hoặc anten. Lớp mạ cần dày hơn vài lần skin depth." },
+      { "term": "RIS", "note": "Mặt phẳng gồm nhiều phần tử có phase phản xạ điều khiển được, giống một reflectarray lập trình được đặt trong môi trường truyền." }
+    ]
+  }
+]
