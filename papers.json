@@ -1,6 +1,7 @@
 [
   {
     "id": "pichot-2025-new-directions",
+    "cover": "array",
     "title": "New and Emerging Directions in the Fields of Antennas and Propagation",
     "authors": "C. Pichot et al.",
     "venue": "IEEE Transactions on Antennas and Propagation, vol. 73, no. 1",
@@ -25,6 +26,7 @@
   },
   {
     "id": "talpur-2025-am-satcom",
+    "cover": "print",
     "title": "Additive Manufacturing of Antennas and RF Components for SATCOM: A Review",
     "authors": "H. Talpur et al.",
     "venue": "IEEE Open Journal of Antennas and Propagation, vol. 6, no. 4",
@@ -43,6 +45,7 @@
   },
   {
     "id": "rao-2015-satcom-payloads",
+    "cover": "reflector",
     "title": "Advanced Antenna Technologies for Satellite Communications Payloads",
     "authors": "S. K. Rao",
     "venue": "IEEE Transactions on Antennas and Propagation, vol. 63, no. 4",
@@ -61,6 +64,7 @@
   },
   {
     "id": "guo-2021-quasi-optical-multibeam",
+    "cover": "lens",
     "title": "Quasi-Optical Multi-Beam Antenna Technologies for B5G and 6G mmWave and THz Networks: A Review",
     "authors": "Y. J. Guo et al.",
     "venue": "IEEE Open Journal of Antennas and Propagation, vol. 2",
@@ -79,6 +83,7 @@
   },
   {
     "id": "toka-2024-ris-leo",
+    "cover": "orbit",
     "title": "RIS-Empowered LEO Satellite Networks for 6G: Promising Usage Scenarios and Future Directions",
     "authors": "M. Toka et al.",
     "venue": "IEEE Communications Magazine",

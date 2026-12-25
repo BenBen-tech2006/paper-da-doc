@@ -9,6 +9,7 @@ Mọi nội dung nằm trong `papers.json`. Mỗi paper là một object:
 | Trường | Ý nghĩa |
 |---|---|
 | `id` | Tên ngắn không dấu, dùng làm link (`#id`) |
+| `cover` | Hình bìa: `array`, `print`, `reflector`, `lens` hoặc `orbit` (vẽ trong `covers.js`) |
 | `title`, `authors`, `venue`, `year`, `doi` | Thông tin trích dẫn |
 | `status` | `next` (nên đọc tiếp), `reading` hoặc `read` |
 | `started`, `finished` | Ngày `YYYY-MM-DD`; để `null` khi chưa có |
