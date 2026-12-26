@@ -1,11 +1,12 @@
 const $ = (id) => document.getElementById(id);
 const GROUPS = [
-  { status: 'reading', title: 'Đang đọc', none: 'Hiện không đọc dở paper nào.' },
-  { status: 'read', title: 'Đã đọc', none: 'Chưa có paper nào đọc xong.' },
-  { status: 'next', title: 'Nên đọc tiếp', none: 'Chưa có đề xuất mới.' },
+  { status: 'reading', title: 'Đang đọc' },
+  { status: 'read', title: 'Đã đọc', none: 'Paper đọc xong sẽ nằm ở đây.' },
+  { status: 'next', title: 'Nên đọc tiếp' },
 ];
+const SITE = document.title;
 let papers = [];
-let status = 'all';
+let homeScroll = 0;
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -23,85 +24,95 @@ function searchText(p) {
     ...p.terms.flatMap((t) => [t.term, t.note])].join(' '));
 }
 
-const heading = (text) => el('h4', { textContent: text });
+const cover = (p) => el('div', { className: 'cover', innerHTML: coverSvg(p.cover) });
 const list = (items) => el('ul', {}, ...items.map((t) => el('li', { textContent: t })));
-const meta = (p) => el('p', { className: 'meta', textContent: `${p.authors}, ${p.venue}, ${p.year}` });
+const section = (title, className, ...children) =>
+  el('section', { className }, el('h2', { textContent: title }), ...children);
 
-function sourceLink(p, text) {
-  const href = p.doi ? `https://doi.org/${p.doi}` : p.link;
-  return href ? [el('a', { href, textContent: text })] : [];
+function progress(p) {
+  if (p.status === 'next') return p.access || '';
+  const terms = p.terms.length ? `${p.terms.length} thuật ngữ` : '';
+  const when = p.finished ? `Xong ${date(p.finished)}` : `Bắt đầu ${date(p.started)}`;
+  return [when, terms].filter(Boolean).join(', ');
 }
 
-// Paper đang đọc hoặc đã đọc: thu gọn được như heading trong Google Docs.
-function renderNote(p) {
-  const body = el('div', { className: 'body' }, meta(p), el('p', { textContent: p.summary }));
-  if (p.keyIdeas.length) body.append(heading('Nội dung chính'), list(p.keyIdeas));
-  else if (p.status === 'reading') {
-    body.append(heading('Nội dung chính'), el('p', { className: 'muted', textContent: 'Sẽ được thêm khi đọc xong.' }));
+// Thẻ ở trang chủ: đủ để nhận ra paper, bấm vào mới đọc chi tiết.
+function card(p) {
+  return el('a', { className: `card ${p.status}`, href: `#${p.id}` },
+    cover(p),
+    el('div', { className: 'info' },
+      el('h3', { textContent: p.title }),
+      el('p', { className: 'muted', textContent: `${p.authors}, ${p.year}` }),
+      ...(p.status === 'reading' ? [el('p', { className: 'lead', textContent: p.summary })] : []),
+      el('p', { className: 'state', textContent: progress(p) })));
+}
+
+function renderHome() {
+  for (const g of GROUPS) {
+    g.items = papers.filter((p) => p.status === g.status);
+    for (const p of g.items) p.node = card(p);
+    g.none = g.items.length ? '' : g.none || '';
+    g.node = section(g.title, `group ${g.status}`, el('div', { className: 'cards' }, ...g.items.map((p) => p.node)),
+      ...(g.none ? [el('p', { className: 'muted', textContent: g.none })] : []));
+    $('sections').append(g.node);
   }
-  if (p.satellite.length) body.append(heading('Với anten vệ tinh'), list(p.satellite));
-  if (p.terms.length) {
-    body.append(heading('Thuật ngữ'), el('table', {}, el('tbody', {}, ...p.terms.map((t) =>
-      el('tr', {}, el('th', { scope: 'row', textContent: t.term }), el('td', { textContent: t.note }))))));
-  }
-  body.append(el('p', { className: 'foot' }, el('span', {
-    textContent: `Bắt đầu ${date(p.started)}${p.finished ? `, xong ${date(p.finished)}` : ''}`,
-  }), ...sourceLink(p, 'Mở paper gốc')));
-  return el('details', { id: p.id }, el('summary', {}, el('h3', { textContent: p.title })), body);
-}
-
-function renderNext(p) {
-  return el('li', { id: p.id },
-    el('h3', { textContent: p.title }), meta(p),
-    el('p', { textContent: p.summary }),
-    el('p', {}, el('strong', { textContent: 'Vì sao nên đọc: ' }), p.why),
-    el('p', { className: 'foot' }, ...sourceLink(p, 'Mở trang tải'), el('span', { textContent: p.access })));
-}
-
-function reveal(p) {
-  if (p.node.tagName === 'DETAILS') p.node.open = true;
-  p.node.scrollIntoView();
-}
-
-function renderGroup(group) {
-  const items = papers.filter((p) => p.status === group.status);
-  const isNext = group.status === 'next';
-  for (const p of items) p.node = isNext ? renderNext(p) : renderNote(p);
-  group.none = el('p', { className: 'muted', textContent: group.none, hidden: items.length > 0 });
-  group.node = el('section', {}, el('h2', { textContent: group.title }), group.none,
-    el(isNext ? 'ol' : 'div', { className: isNext ? 'next' : '' }, ...items.map((p) => p.node)));
-
-  for (const p of items) {
-    const link = el('a', { href: `#${p.id}`, textContent: p.title });
-    link.addEventListener('click', () => { if (p.node.tagName === 'DETAILS') p.node.open = true; });
-    p.entry = el('li', {}, link);
-  }
-  group.entry = el('div', {}, el('p', { textContent: group.title }), el('ul', {}, ...items.map((p) => p.entry)));
-  group.entry.hidden = items.length === 0;
-  group.items = items;
-  $('list').append(group.node);
-  $('outline').append(group.entry);
+  const [reading, read, next] = GROUPS.map((g) => g.items.length);
+  $('count').textContent = `${read} đã đọc, ${reading} đang đọc, ${next} nên đọc tiếp`;
+  update();
 }
 
 function update() {
   const words = fold($('q').value).split(/\s+/).filter(Boolean);
   let shown = 0;
   for (const g of GROUPS) {
-    const inFilter = status === 'all' || g.status === status;
     let count = 0;
     for (const p of g.items) {
-      const ok = inFilter && words.every((w) => p.text.includes(w));
-      p.node.hidden = !ok;
-      p.entry.hidden = !ok;
-      if (ok && words.length && p.node.tagName === 'DETAILS') p.node.open = true;
-      count += ok;
+      p.node.hidden = !words.every((w) => p.text.includes(w));
+      count += !p.node.hidden;
     }
-    const visible = count > 0 || (inFilter && !words.length);
-    g.node.hidden = !visible;
-    g.entry.hidden = count === 0;
-    shown += visible;
+    g.node.hidden = !count && (words.length > 0 || !g.none);
+    shown += count;
   }
-  $('empty').hidden = shown > 0;
+  $('empty').hidden = shown > 0 || !words.length;
+}
+
+function renderPaper(p) {
+  const href = p.doi ? `https://doi.org/${p.doi}` : p.link;
+  const title = el('h1', { textContent: p.title, tabIndex: -1 });
+  const actions = el('p', { className: 'actions' });
+  if (href) actions.append(el('a', { className: 'button', href, textContent: p.status === 'next' ? 'Mở trang tải' : 'Mở paper gốc' }));
+  actions.append(el('span', { className: 'muted', textContent: progress(p) }));
+
+  const parts = [];
+  if (p.status === 'next' && p.why) parts.push(section('Vì sao nên đọc', 'why', el('p', { textContent: p.why })));
+  if (p.keyIdeas.length) parts.push(section('Nội dung chính', 'ideas', list(p.keyIdeas)));
+  else if (p.status === 'reading') {
+    parts.push(section('Nội dung chính', 'ideas', el('p', { className: 'muted', textContent: 'Sẽ được thêm khi đọc xong.' })));
+  }
+  if (p.satellite.length) parts.push(section('Với anten vệ tinh', 'satellite', list(p.satellite)));
+  if (p.terms.length) {
+    parts.push(section('Thuật ngữ', 'terms', el('dl', {}, ...p.terms.map((t) =>
+      el('div', {}, el('dt', { textContent: t.term }), el('dd', { textContent: t.note }))))));
+  }
+  $('paper').replaceChildren(
+    el('a', { className: 'back', href: '#', textContent: 'Tất cả paper' }),
+    cover(p), title,
+    el('p', { className: 'muted', textContent: `${p.authors}, ${p.venue}, ${p.year}` }),
+    el('p', { className: 'lead', textContent: p.summary }), actions, ...parts);
+  return title;
+}
+
+function route() {
+  const p = papers.find((x) => location.hash === `#${x.id}`);
+  if (p && $('paper').hidden) homeScroll = scrollY;
+  $('home').hidden = Boolean(p);
+  $('paper').hidden = !p;
+  document.title = p ? p.title : SITE;
+  if (p) {
+    const title = renderPaper(p);
+    scrollTo(0, 0);
+    title.focus({ preventScroll: true });
+  } else scrollTo(0, homeScroll);
 }
 
 async function start() {
@@ -111,31 +122,17 @@ async function start() {
     papers = await res.json();
   } catch (err) {
     console.error(err);
-    $('list').append(el('p', { className: 'muted', textContent: 'Không tải được danh sách paper. Hãy tải lại trang.' }));
+    $('sections').append(el('p', { className: 'muted', textContent: 'Không tải được danh sách paper. Hãy tải lại trang.' }));
     return;
   }
   // Mới nhất lên đầu; paper nên đọc (chưa có ngày) giữ thứ tự trong file.
   const last = (p) => p.finished || p.started || '';
   papers.sort((a, b) => last(b).localeCompare(last(a)));
   for (const p of papers) p.text = searchText(p);
-
-  $('outline').append(el('h2', { textContent: 'Mục lục' }));
-  GROUPS.forEach(renderGroup);
-  $('list').append(el('p', { id: 'empty', className: 'muted', hidden: true, textContent: 'Không có paper nào khớp. Thử từ khóa khác hoặc chọn "Tất cả".' }));
-
-  const [reading, read, next] = GROUPS.map((g) => g.items);
-  $('count').textContent = `${read.length} đã đọc, ${reading.length} đang đọc, ${next.length} nên đọc tiếp`;
-  for (const p of [...reading, ...read.slice(0, 1)]) p.node.open = true;
-  const target = papers.find((p) => location.hash === `#${p.id}`);
-  if (target) reveal(target);
-
+  history.scrollRestoration = 'manual';
+  renderHome();
+  route();
   $('q').addEventListener('input', update);
-  for (const b of document.querySelectorAll('[data-status]')) {
-    b.addEventListener('click', () => {
-      status = b.dataset.status;
-      document.querySelectorAll('[data-status]').forEach((x) => x.setAttribute('aria-pressed', x === b));
-      update();
-    });
-  }
+  addEventListener('hashchange', route);
 }
 start();

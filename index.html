@@ -5,36 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paper đã đọc</title>
 <meta name="description" content="Ghi chú các research paper về anten đã đọc, nội dung chính của từng bài và các paper nên đọc tiếp.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%230b57d0' d='M6 2h14l7 7v21H6z'/><path stroke='white' stroke-width='2' d='M11 14h11M11 19h11M11 24h7'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232453d6'/><path fill='%23ffd84a' d='M16 25C7 16 9 5 16 5s9 11 0 20z'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="bar">
-  <div class="name">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><path class="sheet" d="M6 2h14l7 7v21H6z"/><path class="lines" d="M11 14h11M11 19h11M11 24h7"/></svg>
-    <div>
-      <h1>Paper đã đọc</h1>
-      <p id="count"></p>
-    </div>
+<main>
+  <div id="home">
+    <header class="top">
+      <div>
+        <h1>Paper đã đọc</h1>
+        <p id="count"></p>
+      </div>
+      <label class="search"><span class="sr">Tìm paper hoặc thuật ngữ</span>
+        <input id="q" type="search" placeholder="Tìm paper hoặc thuật ngữ" autocomplete="off"></label>
+    </header>
+    <div id="sections"></div>
+    <p id="empty" class="muted" hidden>Không có paper nào khớp. Thử từ khóa khác.</p>
   </div>
-  <div class="tools">
-    <label class="search"><span class="sr">Tìm paper hoặc thuật ngữ</span>
-      <input id="q" type="search" placeholder="Tìm paper hoặc thuật ngữ" autocomplete="off"></label>
-    <div class="filters" role="group" aria-label="Lọc theo trạng thái">
-      <button type="button" data-status="all" aria-pressed="true">Tất cả</button>
-      <button type="button" data-status="reading" aria-pressed="false">Đang đọc</button>
-      <button type="button" data-status="read" aria-pressed="false">Đã đọc</button>
-      <button type="button" data-status="next" aria-pressed="false">Nên đọc</button>
-    </div>
-  </div>
-</header>
-<div class="desk">
-  <nav id="outline" aria-label="Mục lục"></nav>
-  <main id="list" class="page"></main>
-</div>
+  <article id="paper" hidden></article>
+</main>
+<script src="covers.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
